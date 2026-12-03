@@ -8,12 +8,12 @@ import { Table, Button, Modal, Form } from "react-bootstrap";
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 const Prescriptions = () => {
-	
+
 	const [prescriptions, setPrescriptions] = useState([]);
 	const [editingPrescription, setEditingPrescripion] = useState([]);
-	
+
 	const [modalVisible, setModalVisible] = useState(false);
-	
+
 	const [formData, setFormData] = useState({
 		id_prescription: '',
 		id_visit: '',
@@ -23,72 +23,75 @@ const Prescriptions = () => {
 		duration: '',
 		notes: ''
 	})
-	
+
 	useEffect(() => {
 		readPrescriptions();
 	}, []);
-	
+
 	const readPrescriptions = async () => {
-		
+
 		try {
-			
-			const respPrescriptions = await apiService.getPrescriptoins();
-			console.log("The reponse for prescriptions is: ", readPrescriptions.data);
-			
+
+			const respPrescriptions = await apiService.getPrescriptions();
+
+			console.log("The response for prescriptions is: ",
+				respPrescriptions.data);
+
 			if (Array.isArray(respPrescriptions.data)) {
-				
-				const prescriptions = readPrescriptions.data;
-				setPrescriptions(prescriptions);
+
+				setPrescriptions(respPrescriptions.data);
+
 			} else {
-				
+
 				console.log("No prescriptions have been found");
-				return;
+
+				setPrescriptions([]);
 			}
-			
+
 		} catch (error) {
-			
-			console.log("The error in getting prescriptions is: ", error);
+
+			console.error("The error in getting prescriptions is: ", error);
+
 		}
 	}
-	
 	// this function is going to edit a prescription record 
-	
+
 	const editPrescription = (prescription) => {
-		
+
 		setEditingPrescripion(prescription);
 		setFormData(prescription);
 		setModalVisible(true);
-		
-	 	console.log("Editing prescription with id: ", prescription);
+
+		console.log("Editing prescription with id: ", prescription);
 	}
-	
+
 	// this function is going to create a prescription and add it to the database
-	
+
 	const createPrescription = () => {
-		
+
 		setFormData("");
 		setModalVisible(true);
 	}
-	
+
 	// this function is going to handle the deletion of a prescription
-	
+
 	const deletePrescription = async (id_prescription) => {
-		
+
 		console.log("Deleting prescription record with id: ", id_prescription);
-		
+
 		await apiService.deletePrescription(id_prescription);
-		
+
 		setPrescriptions([]);
 		readPrescriptions();
-	
+
 	}
-	
+
 	// this function is going to handle the showing of the modal
-	
+
 	const handleShowAdd = () => {
-		
+
 		setEditingPrescripion(null);
-		
+
 		setFormData({
 			id_prescription: '',
 			id_visit: '',
@@ -98,40 +101,55 @@ const Prescriptions = () => {
 			duration: '',
 			notes: ''
 		})
-		
+
 		createPrescription();
 	}
-	
+
 	// thsi function is going to handle the submission of a new or modified prescription record
-	
+
 	const handleSubmit = async (e) => {
-		
+
 		e.preventDefault();
-		
-		if (editingPrescription) {
-			
-			await apiService.editPrescription(formData);
-			
-		} else {
-			
-			await apiService.createPrescription(formData);
+
+		try {
+
+			if (editingPrescription) {
+
+				await apiService.editPrescription(
+					formData.id_prescription,
+					formData
+				);
+
+			} else {
+
+				await apiService.createPrescription(formData);
+
+			}
+
+			setModalVisible(false);
+
+			await readPrescriptions();
+
+		} catch (error) {
+
+			console.error("Error submitting prescription: ", error);
+			console.error("Backend response: ", error.response?.data);
+
 		}
-		
-		setModalVisible(false);
-		readPrescriptions();
+
 	}
-	
+
 	// this function wll handle changing events in the frontend element of the Prescriptio module
-	
+
 	const handleChange = (e) => {
-		
+
 		setFormData(prev => ({
-			
+
 			...prev,
 			[e.target.name]: e.target.value
 		}));
 	}
-	
+
 	/*
 	const [formData, setFormData] = useState({
 			id_prescription: '',
@@ -144,11 +162,11 @@ const Prescriptions = () => {
 		})
 		*/
 	return (
-		
+
 		<>
 			<h3>Prescriptions</h3>
 			<Button variant="primary" onClick={handleShowAdd}>Create New Prescription</Button>
-			<br/>
+			<br />
 			<Table striped bordered hover>
 				<thead>
 					<tr>
@@ -165,6 +183,7 @@ const Prescriptions = () => {
 				<tbody>
 					{prescriptions.map(record => (
 						<tr key={record.id_prescription}>
+							<td>{record.id_prescription}</td>
 							<td>{record.id_visit}</td>
 							<td>{record.drug_name}</td>
 							<td>{record.dosage}</td>
@@ -182,7 +201,7 @@ const Prescriptions = () => {
 								<Button
 									variant="danger"
 									size="sm"
-									onClick={() => deletePrescription(record.id_prescription)}								
+									onClick={() => deletePrescription(record.id_prescription)}
 								>
 									Delete
 								</Button>
@@ -191,7 +210,7 @@ const Prescriptions = () => {
 					))}
 				</tbody>
 			</Table>
-			
+
 			<Modal show={modalVisible} onHide={() => setModalVisible(false)}>
 				<Modal.Header closeButton>
 					<Modal.Title>{editingPrescription ? "Edit Prescription" : 'Create New Prescription'}</Modal.Title>
@@ -220,8 +239,22 @@ const Prescriptions = () => {
 						</Form.Group>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant="primary" onClick={() => setModalVisible(false)}>Cancel</Button>
-						<Button variant="secondary" type="submit">{editingPrescription ? 'Update' : 'Add'}</Button>
+
+						<Button
+							variant="primary"
+							type="button"
+							onClick={() => setModalVisible(false)}
+						>
+							Cancel
+						</Button>
+
+						<Button
+							variant="secondary"
+							type="submit"
+						>
+							{editingPrescription ? 'Update' : 'Add'}
+						</Button>
+
 					</Modal.Footer>
 				</Form>
 			</Modal>

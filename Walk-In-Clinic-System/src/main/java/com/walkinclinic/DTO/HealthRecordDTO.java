@@ -72,6 +72,4 @@ public class HealthRecordDTO {
 		super();
 		// TODO Auto-generated constructor stub
 	}
-	
-	
 }

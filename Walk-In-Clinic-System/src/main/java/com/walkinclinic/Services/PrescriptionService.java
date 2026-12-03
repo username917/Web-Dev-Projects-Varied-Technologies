@@ -34,7 +34,7 @@ public class PrescriptionService {
 		
 		existingPrescription.setId_prescription(request.getId_prescription());
 		existingPrescription.setDosage(request.getDosage());
-		existingPrescription.setDrug_name(request.getDrugName());
+		existingPrescription.setDrug_name(request.getDrug_name());
 		existingPrescription.setDuration(request.getDuration());
 		existingPrescription.setFrequency(request.getFrequency());
 		existingPrescription.setNotes(request.getNotes());
