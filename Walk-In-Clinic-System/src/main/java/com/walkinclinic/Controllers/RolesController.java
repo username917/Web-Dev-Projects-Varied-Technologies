@@ -29,15 +29,16 @@ public class RolesController {
 	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@GetMapping("/get-roles")
 	public ResponseEntity<List<RolesDTO>> retrieveRoles() {
-		
-		List<RolesDTO> rolesData = roleService.retrieveRoles();
-		
-		if (!rolesData.isEmpty()) {
-			
-			return ResponseEntity.noContent().build();
-		}
-		
-		return ResponseEntity.ok(rolesData);
+
+	    List<RolesDTO> rolesData = roleService.retrieveRoles();
+
+	    if (rolesData.isEmpty()) {
+
+	        return ResponseEntity.noContent().build();
+
+	    }
+
+	    return ResponseEntity.ok(rolesData);
 	}
 	
 	@PreAuthorize("hasRole('ROLE_ADMIN')")

@@ -23,7 +23,7 @@ const Roles = () => {
 	useEffect(() => {
 		
 		readRoleRecords();
-	})	
+	}, [])	
 	
 	const readRoleRecords = async () => {
 		

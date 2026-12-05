@@ -737,7 +737,7 @@ const apiService = {
 
 		try {
 
-			return await axios.update(`${API_BASE_URL}/update-role`, formData, {
+			return await axios.put(`${API_BASE_URL}/update-role`, formData, {
 				headers: { Authorization: `Bearer ${token}` },
 				params: { roleid: formData.roleid }
 			})
